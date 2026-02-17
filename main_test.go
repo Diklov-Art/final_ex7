@@ -3,6 +3,7 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"strconv"  
 	"strings"
 	"testing"
 
@@ -21,7 +22,6 @@ func TestCafeNegative(t *testing.T) {
 		{"/cafe", http.StatusBadRequest, "unknown city"},
 		{"/cafe?city=omsk", http.StatusBadRequest, "unknown city"},
 		{"/cafe?city=tula&count=na", http.StatusBadRequest, "incorrect count"},
-		
 	}
 	for _, v := range requests {
 		response := httptest.NewRecorder()
@@ -85,13 +85,9 @@ func TestCafeCount(t *testing.T) {
 
 	for _, tc := range requests {
 		t.Run(tc.name, func(t *testing.T) {
-			response := httptest.NewRecorder()
-			req := httptest.NewRequest("GET", "/cafe?city=moscow&count="+string(rune(tc.count)), nil)
-			
 			// Используем strconv.Itoa для правильного преобразования числа в строку
-			req = httptest.NewRequest("GET", "/cafe?city=moscow&count="+string(rune(tc.count)), nil)
-			
-			req = httptest.NewRequest("GET", "/cafe?city=moscow&count="+strconv.Itoa(tc.count), nil)
+			req := httptest.NewRequest("GET", "/cafe?city=moscow&count="+strconv.Itoa(tc.count), nil)
+			response := httptest.NewRecorder()
 			
 			handler.ServeHTTP(response, req)
 
@@ -111,7 +107,7 @@ func TestCafeCount(t *testing.T) {
 			cafes := strings.Split(body, ",")
 			
 			
-			assert.Equal(t, tc.want, len(cafes))
+			assert.Equal(t, tc.want, len(cafes), "Неверное количество кафе в ответе")
 		})
 	}
 }
@@ -143,12 +139,12 @@ func TestCafeSearch(t *testing.T) {
 
 	for _, tc := range requests {
 		t.Run(tc.name, func(t *testing.T) {
-			response := httptest.NewRecorder()
 			req := httptest.NewRequest("GET", "/cafe?city=moscow&search="+tc.search, nil)
+			response := httptest.NewRecorder()
 			
 			handler.ServeHTTP(response, req)
 
-			// Проверяем, что запрос выполнен успешно
+			
 			require.Equal(t, http.StatusOK, response.Code)
 
 			// Получаем тело ответа и удаляем лишние пробелы
@@ -164,12 +160,13 @@ func TestCafeSearch(t *testing.T) {
 			cafes := strings.Split(body, ",")
 			
 			
-			assert.Equal(t, tc.wantCount, len(cafes))
+			assert.Equal(t, tc.wantCount, len(cafes), "Неверное количество кафе в ответе")
 			
 			// Проверяем, что каждое найденное кафе содержит искомую подстроку
 			searchLower := strings.ToLower(tc.search)
 			for _, cafe := range cafes {
-				assert.Contains(t, strings.ToLower(cafe), searchLower)
+				assert.Contains(t, strings.ToLower(cafe), searchLower, 
+					"Кафе '%s' не содержит искомую подстроку '%s'", cafe, tc.search)
 			}
 		})
 	}
