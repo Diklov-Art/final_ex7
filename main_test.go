@@ -21,6 +21,7 @@ func TestCafeNegative(t *testing.T) {
 		{"/cafe", http.StatusBadRequest, "unknown city"},
 		{"/cafe?city=omsk", http.StatusBadRequest, "unknown city"},
 		{"/cafe?city=tula&count=na", http.StatusBadRequest, "incorrect count"},
+		
 	}
 	for _, v := range requests {
 		response := httptest.NewRecorder()
